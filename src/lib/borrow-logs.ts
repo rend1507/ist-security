@@ -8,6 +8,7 @@ export type BorrowLogListRow = {
   borrower_divisi: string;
   take_out_at: string;
   give_back_at: string | null;
+  return_note: string | null;
   taken_by: string | null;
   returned_by: string | null;
 };
@@ -33,6 +34,7 @@ export async function listBorrowLogsByDateRange(
         bl.borrower_divisi,
         bl.take_out_at,
         bl.give_back_at,
+        bl.return_note,
         tu.name AS taken_by,
         ru.name AS returned_by
       FROM borrow_logs bl

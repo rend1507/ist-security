@@ -89,8 +89,8 @@ export async function POST(req: Request) {
             .prepare(
               `INSERT INTO borrow_logs (
                 key_id, borrower_name, borrower_divisi, take_out_at, give_back_at,
-                client_uuid, synced_at, created_at, updated_at
-              ) VALUES (?, ?, ?, ?, ?, ?, datetime('now'), datetime('now'), datetime('now'))`
+                return_note, client_uuid, synced_at, created_at, updated_at
+              ) VALUES (?, ?, ?, ?, ?, ?, ?, datetime('now'), datetime('now'), datetime('now'))`
             )
             .bind(
               key.id,
@@ -98,6 +98,9 @@ export async function POST(req: Request) {
               String(p.borrower_divisi ?? ""),
               takeOut,
               p.give_back_at ? String(p.give_back_at) : null,
+              p.give_back_at && typeof p.return_note === "string" && p.return_note.trim()
+                ? p.return_note.trim().slice(0, 240)
+                : null,
               clientUuid
             )
             .run();
@@ -111,13 +114,17 @@ export async function POST(req: Request) {
               .run();
           }
         } else if (p.give_back_at) {
+          const noteRaw =
+            typeof p.return_note === "string" ? p.return_note.trim() : "";
+          const returnNote = noteRaw ? noteRaw.slice(0, 240) : null;
           await db
             .prepare(
               `UPDATE borrow_logs
-               SET give_back_at = ?, synced_at = datetime('now'), updated_at = datetime('now')
+               SET give_back_at = ?, return_note = COALESCE(?, return_note),
+                   synced_at = datetime('now'), updated_at = datetime('now')
                WHERE id = ?`
             )
-            .bind(String(p.give_back_at), existing.id)
+            .bind(String(p.give_back_at), returnNote, existing.id)
             .run();
           await db
             .prepare(

@@ -30,6 +30,7 @@ type SortKey =
   | "take_out_at"
   | "give_back_at"
   | "durasi"
+  | "return_note"
   | "taken_by"
   | "returned_by";
 
@@ -40,6 +41,7 @@ const COLUMNS: { key: SortKey; label: string; printLabel: string; colClass: stri
   { key: "take_out_at", label: "Dipinjam", printLabel: "Pinjam", colClass: "log-kunci-col-take" },
   { key: "give_back_at", label: "Dikembalikan", printLabel: "Kembali", colClass: "log-kunci-col-give" },
   { key: "durasi", label: "Durasi", printLabel: "Durasi", colClass: "log-kunci-col-durasi" },
+  { key: "return_note", label: "Catatan", printLabel: "Catatan", colClass: "log-kunci-col-note" },
   { key: "taken_by", label: "Petugas pinjam", printLabel: "Ptg pinjam", colClass: "log-kunci-col-taken" },
   { key: "returned_by", label: "Petugas kembali", printLabel: "Ptg kembali", colClass: "log-kunci-col-returned" },
 ];
@@ -234,7 +236,7 @@ export function BorrowLogPanel() {
           <table className="min-w-full text-left text-base">
             <thead className={tableHead}>
               <tr className="log-kunci-print-title hidden print:table-row">
-                <th colSpan={9} className="log-kunci-print-title-cell">
+                <th colSpan={10} className="log-kunci-print-title-cell">
                   <span className="log-kunci-print-title-name">
                     IST Security — Log kunci
                   </span>
@@ -272,7 +274,7 @@ export function BorrowLogPanel() {
               {sorted.length === 0 && !loading ? (
                 <tr>
                   <td
-                    colSpan={9}
+                    colSpan={10}
                     className="px-3 py-8 text-center text-base text-slate-500"
                   >
                     Tidak ada log di rentang tanggal ini.
@@ -318,6 +320,9 @@ export function BorrowLogPanel() {
                         takeOut={r.take_out_at}
                         giveBack={r.give_back_at}
                       />
+                    </td>
+                    <td className="log-kunci-col-note px-3 py-2.5 text-base">
+                      {r.return_note?.trim() ? r.return_note : "—"}
                     </td>
                     <td className="log-kunci-col-taken px-3 py-2.5 text-base">
                       {r.taken_by ?? "—"}

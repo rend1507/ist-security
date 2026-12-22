@@ -60,6 +60,7 @@ export function KeyTransactionPanel({
   const [mode, setMode] = useState<Mode>(initialMode);
   const [keyCode, setKeyCode] = useState(initialKeyCode);
   const [pin, setPin] = useState("");
+  const [returnNote, setReturnNote] = useState("");
   const [borrowerQ, setBorrowerQ] = useState("");
   const [borrowers, setBorrowers] = useState<Borrower[]>([]);
   const [selectedBorrower, setSelectedBorrower] = useState("");
@@ -109,6 +110,7 @@ export function KeyTransactionPanel({
     setDetectedCode(prefillCode ? normalizeKeyCode(prefillCode) : null);
     setFromScan(false);
     setPin("");
+    setReturnNote("");
     setMsg(null);
     setError(null);
     setScanHint(null);
@@ -289,7 +291,7 @@ export function KeyTransactionPanel({
         const res = await fetch("/api/transactions/give-back", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ pin, keyCode }),
+          body: JSON.stringify({ pin, keyCode, returnNote }),
         });
         const json = (await res.json()) as {
           ok: boolean;
@@ -303,6 +305,7 @@ export function KeyTransactionPanel({
         setMsg(`Kunci ${json.data?.keyCode} sudah dicatat kembali.`);
       }
       setPin("");
+      setReturnNote("");
       router.refresh();
     } catch (err) {
       uiAlert(setError, UI_MSG.network, err);
@@ -429,6 +432,20 @@ export function KeyTransactionPanel({
                 />
               )}
             </div>
+
+            {mode === "give" && (
+              <label className={textLabel}>
+                Catatan (opsional)
+                <textarea
+                  value={returnNote}
+                  onChange={(e) => setReturnNote(e.target.value.slice(0, 240))}
+                  maxLength={240}
+                  rows={2}
+                  placeholder="Contoh: kunci kotor, diserahkan ke satpam"
+                  className="mt-1 w-full rounded-md border-2 border-slate-400 px-3 py-2.5 text-base outline-none ring-blue-600 focus:ring-2"
+                />
+              </label>
+            )}
 
             {mode === "take" && (
               <div className="space-y-2 rounded-lg border-2 border-emerald-600 bg-emerald-50 p-3">

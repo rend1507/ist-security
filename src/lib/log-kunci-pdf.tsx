@@ -11,6 +11,7 @@ export type LogKunciPdfRow = {
   borrower_divisi: string;
   take_out_at: string;
   give_back_at: string | null;
+  return_note: string | null;
   taken_by: string | null;
   returned_by: string | null;
 };
@@ -22,9 +23,10 @@ const COLS = [
   { key: "peminjam", label: "PEMINJAM", flex: 14 },
   { key: "pinjam", label: "PINJAM", flex: 11 },
   { key: "kembali", label: "KEMBALI", flex: 11 },
-  { key: "durasi", label: "DURASI", flex: 12 },
-  { key: "ptgPinjam", label: "PTG PINJAM", flex: 14 },
-  { key: "ptgKembali", label: "PTG KEMBALI", flex: 14 },
+  { key: "durasi", label: "DURASI", flex: 10 },
+  { key: "catatan", label: "CATATAN", flex: 16 },
+  { key: "ptgPinjam", label: "PTG PINJAM", flex: 12 },
+  { key: "ptgKembali", label: "PTG KEMBALI", flex: 12 },
 ] as const;
 
 const styles = StyleSheet.create({
@@ -149,9 +151,10 @@ export function LogKunciPdfDocument({
               {cell(14, peminjam)}
               {cell(11, fmtWhen(r.take_out_at))}
               {cell(11, fmtWhen(r.give_back_at))}
-              {cell(12, formatDuration(durationMs(r.take_out_at, r.give_back_at, nowMs)))}
-              {cell(14, r.taken_by ?? "-")}
-              {cell(14, r.returned_by ?? "-")}
+              {cell(10, formatDuration(durationMs(r.take_out_at, r.give_back_at, nowMs)))}
+              {cell(16, r.return_note?.trim() ? r.return_note : "-")}
+              {cell(12, r.taken_by ?? "-")}
+              {cell(12, r.returned_by ?? "-")}
             </View>
           );
         })}

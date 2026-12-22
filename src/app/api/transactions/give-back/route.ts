@@ -13,11 +13,16 @@ export async function POST(req: Request) {
   }
 
   try {
-    const body = (await req.json()) as { pin?: string; keyCode?: string };
+    const body = (await req.json()) as {
+      pin?: string;
+      keyCode?: string;
+      returnNote?: string;
+    };
     const result = await giveBackKey({
       user,
       pin: body.pin ?? "",
       keyCode: body.keyCode ?? "",
+      returnNote: body.returnNote,
     });
     if (!result.ok) return jsonErr(result.error, 400);
     return jsonOk(result.data);

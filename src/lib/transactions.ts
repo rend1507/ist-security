@@ -121,10 +121,19 @@ export async function takeOutKey(opts: {
   };
 }
 
+const RETURN_NOTE_MAX = 240;
+
+function normalizeReturnNote(raw: string | undefined): string | null {
+  const t = (raw ?? "").trim();
+  if (!t) return null;
+  return t.slice(0, RETURN_NOTE_MAX);
+}
+
 export async function giveBackKey(opts: {
   user: SessionUser;
   pin: string;
   keyCode: string;
+  returnNote?: string;
 }) {
   const pinOk = await assertUserPin(opts.user.id, opts.pin);
   if (!pinOk.ok) return { ok: false as const, error: pinOk.error };
@@ -151,14 +160,15 @@ export async function giveBackKey(opts: {
   }
 
   const giveAt = nowLocalSql();
+  const returnNote = normalizeReturnNote(opts.returnNote);
   await db
     .prepare(
       `UPDATE borrow_logs
-       SET give_back_at = ?, returned_by_user_id = ?, synced_at = datetime('now'),
-           updated_at = datetime('now')
+       SET give_back_at = ?, returned_by_user_id = ?, return_note = ?,
+           synced_at = datetime('now'), updated_at = datetime('now')
        WHERE id = ?`
     )
-    .bind(giveAt, opts.user.id, openLog.id)
+    .bind(giveAt, opts.user.id, returnNote, openLog.id)
     .run();
 
   await db
