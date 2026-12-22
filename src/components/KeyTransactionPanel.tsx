@@ -61,6 +61,7 @@ export function KeyTransactionPanel({
   const [keyCode, setKeyCode] = useState(initialKeyCode);
   const [pin, setPin] = useState("");
   const [returnNote, setReturnNote] = useState("");
+  const [takeNote, setTakeNote] = useState("");
   const [borrowerQ, setBorrowerQ] = useState("");
   const [borrowers, setBorrowers] = useState<Borrower[]>([]);
   const [selectedBorrower, setSelectedBorrower] = useState("");
@@ -111,6 +112,7 @@ export function KeyTransactionPanel({
     setFromScan(false);
     setPin("");
     setReturnNote("");
+    setTakeNote("");
     setMsg(null);
     setError(null);
     setScanHint(null);
@@ -273,6 +275,7 @@ export function KeyTransactionPanel({
             keyCode,
             borrowerName: name,
             borrowerDivisi: newBorrower ? newDivisi : undefined,
+            takeNote,
           }),
         });
         const json = (await res.json()) as {
@@ -306,6 +309,7 @@ export function KeyTransactionPanel({
       }
       setPin("");
       setReturnNote("");
+      setTakeNote("");
       router.refresh();
     } catch (err) {
       uiAlert(setError, UI_MSG.network, err);
@@ -521,6 +525,20 @@ export function KeyTransactionPanel({
                   </label>
                 )}
               </div>
+            )}
+
+            {mode === "take" && (
+              <label className={textLabel}>
+                Catatan (opsional)
+                <textarea
+                  value={takeNote}
+                  onChange={(e) => setTakeNote(e.target.value.slice(0, 240))}
+                  maxLength={240}
+                  rows={2}
+                  placeholder="Contoh: dipinjam untuk perbaikan pintu"
+                  className="mt-1 w-full rounded-md border-2 border-slate-400 px-3 py-2.5 text-base outline-none ring-blue-600 focus:ring-2"
+                />
+              </label>
             )}
 
             <div className="rounded-lg border-2 border-blue-600 bg-blue-50 p-3">

@@ -234,13 +234,14 @@ textarea {
   .log-kunci-col-durasi {
     width: 11%;
   }
-  .log-kunci-col-note {
-    width: 14%;
+  .log-kunci-col-note-take,
+  .log-kunci-col-note-return {
+    width: 8%;
   }
   .log-kunci-col-taken {
-    width: 12%;
+    width: 11%;
   }
   .log-kunci-col-returned {
-    width: 13%;
+    width: 12%;
   }
 }

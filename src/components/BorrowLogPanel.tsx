@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { IconPrint } from "@/components/Icons";
 import { LiveDuration } from "@/components/LiveDuration";
+import { Modal } from "@/components/Modal";
 import {
   PAGE_SIZE_OPTIONS,
   PaginationBar,
@@ -30,6 +31,7 @@ type SortKey =
   | "take_out_at"
   | "give_back_at"
   | "durasi"
+  | "take_note"
   | "return_note"
   | "taken_by"
   | "returned_by";
@@ -41,10 +43,19 @@ const COLUMNS: { key: SortKey; label: string; printLabel: string; colClass: stri
   { key: "take_out_at", label: "Dipinjam", printLabel: "Pinjam", colClass: "log-kunci-col-take" },
   { key: "give_back_at", label: "Dikembalikan", printLabel: "Kembali", colClass: "log-kunci-col-give" },
   { key: "durasi", label: "Durasi", printLabel: "Durasi", colClass: "log-kunci-col-durasi" },
-  { key: "return_note", label: "Catatan", printLabel: "Catatan", colClass: "log-kunci-col-note" },
+  { key: "take_note", label: "Catatan pinjam", printLabel: "Ct pinjam", colClass: "log-kunci-col-note-take" },
+  { key: "return_note", label: "Catatan kembali", printLabel: "Ct kembali", colClass: "log-kunci-col-note-return" },
   { key: "taken_by", label: "Petugas pinjam", printLabel: "Ptg pinjam", colClass: "log-kunci-col-taken" },
   { key: "returned_by", label: "Petugas kembali", printLabel: "Ptg kembali", colClass: "log-kunci-col-returned" },
 ];
+
+const NOTE_ELLIPSIS = 10;
+
+function noteDisplay(raw: string | null): string {
+  const t = raw?.trim() ?? "";
+  if (!t) return "—";
+  return t.length > NOTE_ELLIPSIS ? `${t.slice(0, NOTE_ELLIPSIS)}…` : t;
+}
 
 /** Jam layar penuh; cetak: `19/10 20:20` agar muat A4 portrait. */
 function fmtLogWhen(raw: string | null): { screen: string; print: string } {
@@ -71,6 +82,10 @@ export function BorrowLogPanel() {
   const [makingPdf, setMakingPdf] = useState(false);
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState<PageSizeOption>(20);
+  const [notePopup, setNotePopup] = useState<{
+    title: string;
+    text: string;
+  } | null>(null);
 
   const load = useCallback(async (fromYmd: string, toYmd: string) => {
     setLoading(true);
@@ -236,7 +251,7 @@ export function BorrowLogPanel() {
           <table className="min-w-full text-left text-base">
             <thead className={tableHead}>
               <tr className="log-kunci-print-title hidden print:table-row">
-                <th colSpan={10} className="log-kunci-print-title-cell">
+                <th colSpan={11} className="log-kunci-print-title-cell">
                   <span className="log-kunci-print-title-name">
                     IST Security — Log kunci
                   </span>
@@ -274,7 +289,7 @@ export function BorrowLogPanel() {
               {sorted.length === 0 && !loading ? (
                 <tr>
                   <td
-                    colSpan={10}
+                    colSpan={11}
                     className="px-3 py-8 text-center text-base text-slate-500"
                   >
                     Tidak ada log di rentang tanggal ini.
@@ -321,8 +336,41 @@ export function BorrowLogPanel() {
                         giveBack={r.give_back_at}
                       />
                     </td>
-                    <td className="log-kunci-col-note px-3 py-2.5 text-base">
-                      {r.return_note?.trim() ? r.return_note : "—"}
+                    <td className="log-kunci-col-note-take px-3 py-2.5 text-base">
+                      {r.take_note?.trim() ? (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setNotePopup({
+                              title: "Catatan pinjam",
+                              text: r.take_note!.trim(),
+                            })
+                          }
+                          className="cursor-pointer text-left underline decoration-slate-400 underline-offset-2 hover:text-slate-950 print:no-underline print:cursor-default"
+                        >
+                          {noteDisplay(r.take_note)}
+                        </button>
+                      ) : (
+                        "—"
+                      )}
+                    </td>
+                    <td className="log-kunci-col-note-return px-3 py-2.5 text-base">
+                      {r.return_note?.trim() ? (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setNotePopup({
+                              title: "Catatan kembali",
+                              text: r.return_note!.trim(),
+                            })
+                          }
+                          className="cursor-pointer text-left underline decoration-slate-400 underline-offset-2 hover:text-slate-950 print:no-underline print:cursor-default"
+                        >
+                          {noteDisplay(r.return_note)}
+                        </button>
+                      ) : (
+                        "—"
+                      )}
                     </td>
                     <td className="log-kunci-col-taken px-3 py-2.5 text-base">
                       {r.taken_by ?? "—"}
@@ -352,6 +400,21 @@ export function BorrowLogPanel() {
             setPage(1);
           }}
         />
+      )}
+
+      {notePopup && (
+        <Modal title={notePopup.title} onClose={() => setNotePopup(null)}>
+          <p className="whitespace-pre-wrap text-base text-slate-900">
+            {notePopup.text}
+          </p>
+          <button
+            type="button"
+            onClick={() => setNotePopup(null)}
+            className={btnPrimary}
+          >
+            Tutup
+          </button>
+        </Modal>
       )}
     </div>
   );

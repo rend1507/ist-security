@@ -89,8 +89,8 @@ export async function POST(req: Request) {
             .prepare(
               `INSERT INTO borrow_logs (
                 key_id, borrower_name, borrower_divisi, take_out_at, give_back_at,
-                return_note, client_uuid, synced_at, created_at, updated_at
-              ) VALUES (?, ?, ?, ?, ?, ?, ?, datetime('now'), datetime('now'), datetime('now'))`
+                take_note, return_note, client_uuid, synced_at, created_at, updated_at
+              ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, datetime('now'), datetime('now'), datetime('now'))`
             )
             .bind(
               key.id,
@@ -98,6 +98,9 @@ export async function POST(req: Request) {
               String(p.borrower_divisi ?? ""),
               takeOut,
               p.give_back_at ? String(p.give_back_at) : null,
+              typeof p.take_note === "string" && p.take_note.trim()
+                ? p.take_note.trim().slice(0, 240)
+                : null,
               p.give_back_at && typeof p.return_note === "string" && p.return_note.trim()
                 ? p.return_note.trim().slice(0, 240)
                 : null,

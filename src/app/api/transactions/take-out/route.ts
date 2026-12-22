@@ -19,6 +19,7 @@ export async function POST(req: Request) {
       borrowerName?: string;
       borrowerDivisi?: string;
       clientUuid?: string;
+      takeNote?: string;
     };
     const result = await takeOutKey({
       user,
@@ -27,6 +28,7 @@ export async function POST(req: Request) {
       borrowerName: body.borrowerName ?? "",
       borrowerDivisi: body.borrowerDivisi,
       clientUuid: body.clientUuid,
+      takeNote: body.takeNote,
     });
     if (!result.ok) return jsonErr(result.error, 400);
     return jsonOk(result.data);

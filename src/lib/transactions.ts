@@ -69,6 +69,7 @@ export async function takeOutKey(opts: {
   borrowerName: string;
   borrowerDivisi?: string;
   clientUuid?: string;
+  takeNote?: string;
 }) {
   const pinOk = await assertUserPin(opts.user.id, opts.pin);
   if (!pinOk.ok) return { ok: false as const, error: pinOk.error };
@@ -91,18 +92,20 @@ export async function takeOutKey(opts: {
   const takeAt = nowLocalSql();
   const clientUuid = opts.clientUuid || crypto.randomUUID();
 
+  const takeNote = normalizeBorrowNote(opts.takeNote);
   await db
     .prepare(
       `INSERT INTO borrow_logs (
         key_id, borrower_name, borrower_divisi, take_out_at, give_back_at,
-        taken_by_user_id, client_uuid, synced_at, edit_count, created_at, updated_at
-      ) VALUES (?, ?, ?, ?, NULL, ?, ?, datetime('now'), 0, datetime('now'), datetime('now'))`
+        take_note, taken_by_user_id, client_uuid, synced_at, edit_count, created_at, updated_at
+      ) VALUES (?, ?, ?, ?, NULL, ?, ?, ?, datetime('now'), 0, datetime('now'), datetime('now'))`
     )
     .bind(
       key.id,
       borrower.name,
       borrower.divisi,
       takeAt,
+      takeNote,
       opts.user.id,
       clientUuid
     )
@@ -121,12 +124,16 @@ export async function takeOutKey(opts: {
   };
 }
 
-const RETURN_NOTE_MAX = 240;
+const NOTE_MAX = 240;
 
-function normalizeReturnNote(raw: string | undefined): string | null {
+export function normalizeBorrowNote(raw: string | undefined): string | null {
   const t = (raw ?? "").trim();
   if (!t) return null;
-  return t.slice(0, RETURN_NOTE_MAX);
+  return t.slice(0, NOTE_MAX);
+}
+
+function normalizeReturnNote(raw: string | undefined): string | null {
+  return normalizeBorrowNote(raw);
 }
 
 export async function giveBackKey(opts: {
